@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Modul Fungsi Kuadrat</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎓</text></svg>">
+    
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f0f2f5;
+            height: 100vh;
+            display: flex;
+            overflow: hidden;
+        }
+
+        /* --- LAYOUT UTAMA --- */
+        .kiri {
+            width: 45%;
+            height: 100%;
+            background: #ffffff;
+            display: flex;
+            flex-direction: column;
+            border-right: 2px solid #e2e8f0;
+            transition: width 0.3s ease;
+        }
+        .kanan {
+            width: 55%;
+            height: 100%;
+            background: #edf2f7;
+            position: relative;
+            transition: width 0.3s ease;
+        }
+        
+        body.hide-geogebra .kiri { width: 100%; }
+        body.hide-geogebra .kanan { width: 0%; display: none; }
+
+        /* --- SIDEBAR MENU --- */
+        .sidebar-menu {
+            display: flex;
+            background: #1e293b;
+            padding: 5px;
+            gap: 5px;
+            overflow-x: auto;
+        }
+        .btn-menu {
+            flex: 1;
+            background: transparent;
+            color: #94a3b8;
+            border: none;
+            padding: 12px 8px;
+            font-size: 0.85em;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+        .btn-menu:hover:not(:disabled) { background: #334155; color: white; }
+        .btn-menu.active { background: #3b82f6; color: white; }
+        
+        .btn-menu:disabled { 
+            background-color: #334155 !important;
+            color: #64748b !important;
+            cursor: not-allowed; 
+            opacity: 0.4;
+        }
+
+        /* --- AREA KONTEN --- */
+        .konten-area {
+            flex: 1;
+            padding: 25px;
+            overflow-y: auto;
+            line-height: 1.6;
+            color: #334155;
+            display: flex;
+            flex-direction: column;
+        }
+        .page { display: none; flex: 1; }
+        .page.active { display: block; }
+
+        h2 { color: #0f172a; border-bottom: 2px solid #cbd5e1; padding-bottom: 8px; margin-top: 0; }
+        h3 { color: #1e3a8a; margin-top: 25px; border-left: 4px solid #3b82f6; padding-left: 8px; }
+        
+        /* --- FOOTER --- */
+        .app-footer {
+            margin-top: 40px;
+            padding-top: 15px;
+            padding-bottom: 5px;
+            border-top: 1px solid #e2e8f0;
+            text-align: center;
+            font-size: 0.85em;
+            color: #64748b;
+        }
+
+        /* --- TIMER BADGE --- */
+        .timer-badge {
+            background: #fef2f2;
+            border: 2px solid #ef4444;
+            color: #dc2626;
+            padding: 8px 15px;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 1.1em;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 4px rgba(239, 68, 68, 0.1);
+        }
+
+        /* --- KOMPONEN KUIS & NAVIGASI NOMOR --- */
+        .nav-nomor-container {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .btn-nomor {
+            width: 40px;
+            height: 40px;
+            border-radius: 6px;
+            border: 2px solid #cbd5e1;
+            background: #f8fafc;
+            color: #334155;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+        .btn-nomor.belum-diisi { background: #cbd5e1; color: #334155; border-color: #94a3b8; }
+        .btn-nomor.sudah-diisi { background: #10b981; color: white; border-color: #059669; }
+        .btn-nomor.aktif-soal { background: #3b82f6; color: white; border-color: #1d4ed8; box-shadow: 0 0 8px rgba(59, 130, 246, 0.5); }
+
+        .control-nav-bawah {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        .btn-nav-prev, .btn-nav-next {
+            flex: 1;
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            border: none;
+            color: white;
+        }
+        .btn-nav-prev { background: #64748b; }
+        .btn-nav-prev:hover { background: #475569; }
+        .btn-nav-next { background: #3b82f6; }
+        .btn-nav-next:hover { background: #2563eb; }
+        .btn-nav-prev:disabled, .btn-nav-next:disabled { background: #cbd5e1; color: #94a3b8; cursor: not-allowed; }
+
+        .question-box { background: #fff3cd; border-left: 5px solid #ffc107; padding: 15px; border-radius: 6px; font-weight: 500; margin-bottom: 15px; }
+        .code-input { background: #1e293b; color: #f8fafc; padding: 10px 15px; border-radius: 6px; font-family: monospace; display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .btn-copy { background: #38bdf8; color: #0f172a; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 0.85em; transition: all 0.2s; }
+        .btn-copy.copied { background: #10b981; color: white; }
+        
+        .options { display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 15px; }
+        
+        .btn-option { background: white; border: 2px solid #cbd5e1; padding: 12px; border-radius: 8px; cursor: pointer; text-align: left; font-size: 0.95em; transition: background 0.2s, border-color 0.2s; color: #334155; outline: none; }
+        .btn-option:hover:not(:disabled):not(.selected) { background: #f8fafc; border-color: #94a3b8; }
+        
+        .btn-option.selected, 
+        .btn-option.selected:hover, 
+        .btn-option.selected:focus, 
+        .btn-option.selected:active, 
+        .btn-option.selected:disabled { 
+            background-color: #3b82f6 !important; 
+            color: #ffffff !important; 
+            border-color: #1d4ed8 !important; 
+            opacity: 1 !important;
+            box-shadow: none !important;
+            -webkit-text-fill-color: #ffffff !important;
+        }
+        .btn-option:disabled:not(.selected) { background: #f1f5f9; color: #94a3b8; cursor: not-allowed; }
+        
+        .btn-action { width: 100%; background: #10b981; color: white; border: none; padding: 12px; border-radius: 8px; font-size: 1em; font-weight: bold; cursor: pointer; }
+        .btn-action:hover { background: #059669; }
+        
+        .feedback { padding: 15px; border-radius: 6px; margin-top: 15px; font-weight: 500; display: none; }
+        iframe { width: 100%; height: 100%; border: none; }
+        .rekap-box { background: #f0fdf4; border: 1px solid #bbf7d0; padding: 15px; border-radius: 8px; margin-top: 20px; text-align: left; }
+
+        .form-nama {
+            background: #f8fafc;
+            border: 2px dashed #cbd5e1;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+            text-align: left;
+        }
+        .input-nama {
+            width: 100%;
+            padding: 12px;
+            font-size: 1em;
+            border: 2px solid #94a3b8;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            outline: none;
+        }
+        .input-nama:focus { border-color: #3b82f6; }
+
+        /* --- STYLES CUSTOM MODAL POP-UP --- */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .modal-card {
+            background: #ffffff;
+            width: 90%;
+            max-width: 420px;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2);
+            text-align: center;
+            transform: scale(0.9);
+            transition: transform 0.3s ease;
+        }
+        .modal-overlay.active .modal-card {
+            transform: scale(1);
+        }
+        .modal-icon {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        .modal-title {
+            font-size: 1.25em;
+            font-weight: bold;
+            color: #0f172a;
+            margin-bottom: 10px;
+        }
+        .modal-message {
+            font-size: 0.95em;
+            color: #475569;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+        .btn-modal {
+            flex: 1;
+            padding: 10px 16px;
+            border-radius: 6px;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .btn-modal-primary { background: #3b82f6; color: white; }
+        .btn-modal-primary:hover { background: #2563eb; }
+        .btn-modal-secondary { background: #e2e8f0; color: #475569; }
+        .btn-modal-secondary:hover { background: #cbd5e1; }
+    </style>
+</head>
+<body>
+
+    <div class="kiri">
+        <div class="sidebar-menu" id="nav-menu">
+            <button class="btn-menu active" id="menu-home" onclick="bukaHalaman('home', this)">🏠 Home</button>
+            <button class="btn-menu" id="menu-pre" onclick="bukaHalaman('pretest', this)" disabled>📝 Pretest</button>
+            <button class="btn-menu" id="menu-petunjuk" onclick="bukaHalaman('petunjuk', this)" disabled>📋 Petunjuk</button>
+            <button class="btn-menu" id="menu-materi" onclick="bukaHalaman('materi', this)" disabled>📚 Materi</button>
+            <button class="btn-menu" id="menu-latihan" onclick="bukaHalaman('latihan', this)" disabled>✏️ Latihan Soal</button>
+            <button class="btn-menu" id="menu-post" onclick="bukaHalaman('posttest', this)" disabled>🏁 Posttest</button>
+        </div>
+
+        <div class="konten-area">
+            
+            <div id="home" class="page active">
+                <h2>Selamat Datang! 👋</h2>
+                <div id="zona-input-nama">
+                    <p>Sebelum kita memulai petualangan belajar fungsi kuadrat, silakan masukkan namamu terlebih dahulu ya!</p>
+                    <div class="form-nama">
+                        <label style="font-weight: bold; display: block; margin-bottom: 5px; color: #1e293b;">Nama Lengkap Siswa:</label>
+                        <input type="text" id="input-nama-siswa" class="input-nama" placeholder="Ketik namamu di sini...">
+                        <button class="btn-action" style="background: #3b82f6;" onclick="simpanNamaSiswa()">Mulai Belajar 🚀</button>
+                    </div>
+                </div>
+
+                <div id="zona-selamat-datang" style="display: none;">
+                    <p>Halo, <b id="nama-terpampang" style="color: #3b82f6; font-size: 1.1em;">Siswa</b>! Aplikasi ini dirancang khusus untuk membantumu memahami materi <b>Fungsi Kuadrat</b> dengan bantuan visualisasi grafik interaktif GeoGebra.</p>
+                    <p>Sebelum memulai, mari kita cari tahu kemampuan awalmu terlebih dahulu dengan mengerjakan menu <b>Pretest</b>.</p>
+                    <p><b>Silakan klik menu 📝 Pretest di atas untuk memulai!</b></p>
+                </div>
+                
+                <div class="rekap-box" id="rekap-skor-utama" style="display:none;">
+                    <h4 style="margin:0 0 10px 0; color:#16a34a;">📊 Jurnal Hasil Tes Kamu:</h4>
+                    <p style="margin:5px 0;">Nama Siswa: <b id="rekap-nama-siswa">-</b></p>
+                    <p style="margin:5px 0;">Nilai Pretest: <b id="rekap-pre">-</b> / 100</p>
+                    <p style="margin:5px 0;">Nilai Posttest: <b id="rekap-post">-</b> / 100</p>
+                    <p id="status-kirim" style="margin:5px 0; font-size:0.9em; color:#64748b;">⏳ Menyimpan skor ke Google Sheets guru...</p>
+                    <p id="rekap-kesimpulan" style="margin:10px 0 0 0; font-weight:bold; color:#1e3a8a;"></p>
+                </div>
+            </div>
+
+            <div id="pretest" class="page">
+                <h2>📝 Uji Kemampuan Awal (Pretest)</h2>
+                <p id="pre-intro">Selesaikan 5 soal ini secara mandiri <b>tanpa alat bantu grafik</b> dalam waktu <b>15 menit</b> untuk mengetahui pemahaman dasarmu.</p>
+                
+                <div id="pre-game-zone" style="display:none;">
+                    <div class="timer-badge" id="pre-timer">⏳ Waktu Tersisa: 15:00</div>
+                    <div class="nav-nomor-container" id="pre-nav-nomor"></div>
+
+                    <div class="question-box" id="pre-pertanyaan">Loading...</div>
+                    <div class="options" id="pre-opsi-container"></div>
+                    
+                    <div class="control-nav-bawah">
+                        <button class="btn-nav-prev" id="pre-btn-prev" onclick="navigasiKeSoal('pre', mekanikKuis.soalKe - 1)">⬅️ Sebelumnya</button>
+                        <button class="btn-nav-next" id="pre-btn-next" onclick="navigasiKeSoal('pre', mekanikKuis.soalKe + 1)">Selanjutnya ➡️</button>
+                    </div>
+                    <button class="btn-action" id="pre-btn-selesai" style="margin-top:15px; display:none; background:#ef4444;" onclick="konfirmasiSelesaiKuis('pre')">Selesai & Submit Jawaban 🏁</button>
+                </div>
+
+                <div id="pre-start-zone" style="text-align:center; padding:20px;">
+                    <button class="btn-action" style="background:#3b82f6;" onclick="mulaiKuis('pre')">Mulai Pretest Sekarang 🚀</button>
+                </div>
+
+                <div id="pre-result-zone" style="display:none; text-align:center; padding:20px;">
+                    <h3 style="color:#10b981;">🎉 Pretest Selesai!</h3>
+                    <p style="font-size: 1.05em; font-weight: 500; color: #1e293b; background: #f0fdf4; border: 1px solid #bbf7d0; padding: 15px; border-radius: 8px;">
+                        Jawaban Pretest telah berhasil disimpan. Menu Petunjuk, Materi, dan Latihan Soal kini sudah terbuka.
+                    </p>
+                    <p style="margin-top: 15px; color:#64748b;">Silakan klik salah satu menu di atas untuk melanjutkan pembelajaran menggunakan visualisasi GeoGebra.</p>
+                </div>
+            </div>
+
+            <div id="petunjuk" class="page">
+                <h2>📋 Petunjuk Penggunaan GeoGebra</h2>
+                <ol>
+                    <li><b>Manfaatkan GeoGebra (Layar Kanan):</b> Layar sebelah kanan adalah kalkulator grafis aktif.</li>
+                    <li><b>Gunakan Fitur Salin Otomatis:</b> Pada menu Latihan dan Posttest, disediakan rumus siap pakai. Klik tombol <b>"Salin"</b> lalu tempelkan (Ctrl+V) di kolom input GeoGebra kanan untuk melihat grafiknya secara instan.</li>
+                </ol>
+            </div>
+
+            <div id="materi" class="page">
+                <h2>📚 Materi Fungsi Kuadrat</h2>
+                <p>Bentuk umum fungsi kuadrat adalah: \( f(x) = ax^2 + bx + c \) (dengan \( a \neq 0 \)). Grafiknya berbentuk garis melengkung simetris yang disebut <b>Parabola</b>.</p>
+                <p><i>Tips: Di GeoGebra sebelah kanan, rumus ini diketik dengan format: <b>a*x^2 + b*x + c</b></i></p>
+                
+                <h3>1. Titik Potong dengan Sumbu \( X \)</h3>
+                <p>Grafik memotong sumbu \( X \) ketika nilai \( f(x) = 0 \) atau \( y = 0 \). Koordinat titik potongnya ditulis sebagai \( (x_1, 0) \) dan \( (x_2, 0) \), di mana \( x_1 \) dan \( x_2 \) diperoleh dari akar-akar persamaan kuadrat \( ax^2 + bx + c = 0 \) (bisa dicari melalui pemfaktoran atau rumus abc).</p>
+
+                <h3>2. Titik Potong dengan Sumbu \( Y \)</h3>
+                <p>Grafik memotong sumbu \( Y \) ketika nilai \( x = 0 \). Jika kita masukkan \( x = 0 \) ke fungsi \( f(0) = a(0)^2 + b(0) + c \), maka hasilnya adalah \( c \). Jadi, grafik fungsi kuadrat akan selalu memotong sumbu \( Y \) tepat di titik koordinat \( (0, c) \).</p>
+
+                <h3>3. Karakteristik Arah Grafik (Nilai \( a \))</h3>
+                <p>Nilai koefisien \( a \) menentukan arah keterbukaan kurva parabola:</p>
+                <ul>
+                    <li>Jika \( a > 0 \) (positif), grafik akan <b>terbuka ke atas</b> (😊) dan memiliki titik balik minimum. <br><small>Contoh: \( f(x) = 2x^2 - 4x + 3 \)</small></li>
+                    <li>Jika \( a < 0 \) (negatif), grafik akan <b>terbuka ke bawah</b> (🙁) dan memiliki titik balik maksimum. <br><small>Contoh: \( f(x) = -1x^2 + 4x - 3 \)</small></li>
+                </ul>
+
+                <h3>4. Hubungan Nilai Diskriminan (\( D = b^2 - 4ac \))</h3>
+                <p>Nilai Diskriminan (\( D \)) menentukan bagaimana hubungan interaksi visual antara grafik parabola dengan sumbu \( X \):</p>
+                <ul>
+                    <li>Jika \( D > 0 \), grafik <b>memotong sumbu \( X \) di dua titik berbeda</b>.</li>
+                    <li>Jika \( D = 0 \), grafik <b>menyinggung sumbu \( X \) di satu titik</b> (titik puncak tepat menyentuh sumbu \( X \)).</li>
+                    <li>Jika \( D < 0 \), grafik <b>tidak memotong maupun menyinggung sumbu \( X \)</b> (parabola melayang di atas atau di bawah sumbu \( X \)).</li>
+                </ul>
+
+                <h3>5. Koordinat Titik Puncak (Titik Balik)</h3>
+                <p>Titik puncak grafik fungsi kuadrat dituliskan sebagai koordinat \( (X_p, Y_p) \) di area kelengkungan terdalam parabola.</p>
+                <p>Untuk menentukannya secara perhitungan manual (seperti saat Pretest tanpa alat bantu), gunakan rumus:</p>
+                <ul>
+                    <li><b>Sumbu Simetri (\( X_p \))</b> = \( -\frac{b}{2a} \)</li>
+                    <li><b>Nilai Optimum (\( Y_p \))</b> = Masukkan nilai \( X_p \) yang didapat kembali ke fungsi \( f(X_p) \) atau menggunakan rumus \( -\frac{D}{4a} \)</li>
+                </ul>
+                
+                <h3>6. Posisi Grafik Berdasarkan Nilai \( b \) dan \( c \)</h3>
+                <ul>
+                    <li><b>Koefisien \( b \) (Pergeseran Kanan/Kiri):</b> Jika tanda \( a \) dan \( b \) <b>sama</b> (sama-sama positif/negatif), puncak parabola ada di kiri sumbu \( Y \). Jika tanda \( a \) dan \( b \) <b>berbeda</b>, puncak parabola ada di kanan sumbu \( Y \).</li>
+                    <li><b>Konstanta \( c \) (Titik Potong Sumbu \( Y \)):</b> Menunjukkan di mana grafik memotong garis vertikal \( Y \). Jika fungsinya \( f(x) = x^2 - 4x + 3 \), grafik pasti memotong sumbu \( Y \) di angka \( 3 \) koordinat \( (0,3) \).</li>
+                </ul>
+                
+                <p style="background: #f0fdf4; padding: 12px; border-left: 4px solid #16a34a; border-radius: 4px; margin-top: 15px;">
+                    💡 <b>Eksplorasi Representasi Visual:</b> Di layar sebelah kanan (GeoGebra), Anda bisa langsung mengklik titik potong kurva dengan sumbu \( X \), sumbu \( Y \), atau titik puncak untuk mencocokkan nilainya secara instan!
+                </p>
+            </div>
+
+            <div id="latihan" class="page">
+                <h2>✏️ Ruang Pemahaman (Latihan Soal)</h2>
+                <p>Mari perdalam pemahamanmu menggunakan 10 soal latihan terstruktur ini. **Gunakan bantuan kalkulator GeoGebra di sebelah kanan** untuk menganalisis grafik!</p>
+                
+                <div id="lat-game-zone" style="display:none;">
+                    <div class="nav-nomor-container" id="lat-nav-nomor"></div>
+
+                    <div class="question-box" id="lat-pertanyaan">Loading...</div>
+                    <div class="code-input">
+                        <span id="lat-rumus-raw">f(x) = ...</span>
+                        <button class="btn-copy" id="lat-btn-copy" onclick="copyRumus('lat-rumus-raw', this)">Salin</button>
+                    </div>
+                    <div class="options" id="lat-opsi-container"></div>
+                    <div class="feedback" id="lat-feedback-box"></div>
+                    
+                    <div class="control-nav-bawah">
+                        <button class="btn-nav-prev" id="lat-btn-prev" onclick="navigasiKeSoal('lat', mekanikKuis.soalKe - 1)">⬅️ Sebelumnya</button>
+                        <button class="btn-nav-next" id="lat-btn-next" onclick="navigasiKeSoal('lat', mekanikKuis.soalKe + 1)">Selanjutnya ➡️</button>
+                    </div>
+                </div>
+
+                <div id="lat-start-zone" style="text-align:center; padding:20px;">
+                    <button class="btn-action" style="background:#3b82f6;" onclick="mulaiKuis('lat')">Mulai Latihan Soal 🚀</button>
+                </div>
+
+                <div id="lat-result-zone" style="display:none; text-align:center; padding:20px;">
+                    <h3 style="color:#10b981;">🎉 Latihan Selesai!</h3>
+                    <p style="font-size: 1.1em; font-weight: 500; color: #1e293b; background: #f0fdf4; border: 1px solid #bbf7d0; padding: 15px; border-radius: 8px;">
+                        Hebat! Kamu telah menuntaskan 10 soal latihan pemahaman dengan baik. Menu Posttest kini sudah terbuka.
+                    </p>
+                    <button class="btn-action" style="background:#3b82f6; margin-top: 20px; font-size: 1.1em; padding: 15px;" onclick="bukaHalaman('posttest', document.getElementById('menu-post'))">Lanjut ke Posttest 🚀</button>
+                </div>
+            </div>
+
+            <div id="posttest" class="page">
+                <h2>🏁 Uji Akhir (Posttest)</h2>
+                <p id="post-intro">Mari uji kembali pemahamanmu dalam waktu <b>10 menit</b> setelah melalui sesi materi dan latihan. Kamu **boleh memakai GeoGebra** di sebelah kanan!</p>
+                <p style="color:#ef4444; font-weight:bold;">⚠️ Perhatian: Selama Posttest berlangsung, menu Petunjuk, Materi, dan Latihan Soal akan dikunci total demi kelancaran ujian.</p>
+                
+                <div id="post-game-zone" style="display:none;">
+                    <div class="timer-badge" id="post-timer">⏳ Waktu Tersisa: 10:00</div>
+                    <div class="nav-nomor-container" id="post-nav-nomor"></div>
+
+                    <div class="question-box" id="post-pertanyaan">Loading...</div>
+                    <div class="code-input">
+                        <span id="post-rumus-raw">f(x) = ...</span>
+                        <button class="btn-copy" id="post-btn-copy" onclick="copyRumus('post-rumus-raw', this)">Salin</button>
+                    </div>
+                    <div class="options" id="post-opsi-container"></div>
+                    
+                    <div class="control-nav-bawah">
+                        <button class="btn-nav-prev" id="post-btn-prev" onclick="navigasiKeSoal('post', mekanikKuis.soalKe - 1)">⬅️ Sebelumnya</button>
+                        <button class="btn-nav-next" id="post-btn-next" onclick="navigasiKeSoal('post', mekanikKuis.soalKe + 1)">Selanjutnya ➡️</button>
+                    </div>
+                    <button class="btn-action" id="post-btn-selesai" style="margin-top:15px; display:none; background:#ef4444;" onclick="konfirmasiSelesaiKuis('post')">Selesai & Submit Jawaban 🏁</button>
+                </div>
+
+                <div id="post-start-zone" style="text-align:center; padding:20px;">
+                    <button class="btn-action" style="background:#10b981;" onclick="mulaiKuis('post')">Mulai Posttest Sekarang 🚀</button>
+                </div>
+
+                <div id="post-result-zone" style="display:none; text-align:center; padding:20px;">
+                    <h3 style="color:#10b981;">🎓 Posttest Selesai!</h3>
+                    <p style="font-size: 1.05em; font-weight: 500; color: #1e293b; background: #f0fdf4; border: 1px solid #bbf7d0; padding: 15px; border-radius: 8px;">
+                        Jawaban Posttest telah berhasil dikumpulkan dan dikirim ke server.
+                    </p>
+                    <p style="margin-top: 15px; color:#64748b;">Kamu telah menyelesaikan seluruh rangkaian eksperimen pembelajaran. Klik tombol di bawah untuk melihat rekap evaluasimu!</p>
+                    <button class="btn-action" style="background:#3b82f6; margin-top: 15px; font-size: 1em; padding: 12px 20px;" onclick="bukaHalaman('home', document.getElementById('menu-home'))">Lihat Jurnal & Hasil Skor 📊</button>
+                </div>
+            </div>
+
+            <!-- FOOTER IDENTITY -->
+            <footer class="app-footer">
+                © 2026 E-Modul Fungsi Kuadrat | Disusun oleh: <strong>Shofia Hidayah, M.Pd</strong>
+            </footer>
+
+        </div>
+    </div>
+
+    <div class="kanan" id="area-geogebra">
+        <iframe src="https://www.geogebra.org/calculator?embed" allowfullscreen></iframe>
+    </div>
+
+    <!-- ELEMENT POP-UP MODAL KUSTOM -->
+    <div class="modal-overlay" id="modal-container">
+        <div class="modal-card">
+            <div class="modal-icon" id="modal-icon">ℹ️</div>
+            <div class="modal-title" id="modal-title">Pemberitahuan</div>
+            <div class="modal-message" id="modal-message">Pesan pemberitahuan akan tampil di sini.</div>
+            <div class="modal-actions" id="modal-actions">
+                <button class="btn-modal btn-modal-primary" id="modal-btn-ok" onclick="tutupModal()">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const SPREADSHEET_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbztRDGRfNsR-fxOfGFaDX47rMzh1toWsYJIUfEA_ltdA6fwBTP15ggp85oBnmMwe27J/exec";
+
+        // --- DATA GLOBAL ---
+        let namaSiswa = "";
+        let nilaiPretest = null;
+        let nilaiPosttest = null;
+        let posttestSedangBerlangsung = false;
+
+        let listSoalPre = [];
+        let listSoalLat = [];
+        let listSoalPost = [];
+
+        let mekanikKuis = {
+            tipe: '', 
+            soalKe: 1,
+            totalSoal: 5,
+            jawabanSiswa: [], 
+            statusSoal: [] 
+        };
+
+        // --- SISTEM TIMER ---
+        let timerInterval = null;
+        let sisaWaktuDetik = 0;
+
+        function mulaiTimer(durasiMenit, tipeKuis) {
+            clearInterval(timerInterval);
+            sisaWaktuDetik = durasiMenit * 60;
+            updateDisplayTimer(tipeKuis);
+
+            timerInterval = setInterval(() => {
+                sisaWaktuDetik--;
+                updateDisplayTimer(tipeKuis);
+
+                if (sisaWaktuDetik <= 0) {
+                    clearInterval(timerInterval);
+                    tampilkanModal("⏱️ Waktu Habis!", `Waktu untuk mengerjakan ${tipeKuis === 'pre' ? 'Pretest' : 'Posttest'} telah selesai. Jawabanmu otomatis dikumpulkan.`, "⏳", () => {
+                        selesaiKuis(tipeKuis);
+                    });
+                }
+            }, 1000);
+        }
+
+        function stopTimer() {
+            if (timerInterval) clearInterval(timerInterval);
+        }
+
+        function updateDisplayTimer(tipeKuis) {
+            let menit = Math.floor(sisaWaktuDetik / 60);
+            let detik = sisaWaktuDetik % 60;
+            let formattedStr = `⏳ Waktu Tersisa: ${menit < 10 ? '0' : ''}${menit}:${detik < 10 ? '0' : ''}${detik}`;
+            let timerEl = document.getElementById(`${tipeKuis}-timer`);
+            if (timerEl) timerEl.innerText = formattedStr;
+        }
+
+        // --- KUSTOM POP-UP MODAL ENGINE ---
+        let callbackModalConfirm = null;
+
+        function tampilkanModal(judul, pesan, ikon = "ℹ️", callback = null) {
+            document.getElementById("modal-icon").innerText = ikon;
+            document.getElementById("modal-title").innerText = judul;
+            document.getElementById("modal-message").innerText = pesan;
+            
+            let actions = document.getElementById("modal-actions");
+            actions.innerHTML = `<button class="btn-modal btn-modal-primary" onclick="tutupModal()">OK</button>`;
+
+            document.getElementById("modal-container").classList.add("active");
+            callbackModalConfirm = callback;
+        }
+
+        function tampilkanKonfirmasiModal(judul, pesan, callbackYa, ikon = "❓") {
+            document.getElementById("modal-icon").innerText = ikon;
+            document.getElementById("modal-title").innerText = judul;
+            document.getElementById("modal-message").innerText = pesan;
+            
+            let actions = document.getElementById("modal-actions");
+            actions.innerHTML = `
+                <button class="btn-modal btn-modal-secondary" onclick="tutupModal()">Batal</button>
+                <button class="btn-modal btn-modal-primary" id="btn-modal-ya">Ya, Selesaikan</button>
+            `;
+
+            document.getElementById("modal-container").classList.add("active");
+            document.getElementById("btn-modal-ya").onclick = () => {
+                tutupModal();
+                if (callbackYa) callbackYa();
+            };
+        }
+
+        function tutupModal() {
+            document.getElementById("modal-container").classList.remove("active");
+            if (callbackModalConfirm) {
+                let cb = callbackModalConfirm;
+                callbackModalConfirm = null;
+                cb();
+            }
+        }
+
+        function renderUlangMathJax() {
+            if (window.MathJax) {
+                MathJax.typesetPromise();
+            }
+        }
+
+        // --- BANK SOAL ---
+        const BANK_PRETEST = [
+            { tanya: "Bagaimanakah arah keterbukaan grafik fungsi kuadrat \\( f(x) = -2x^2 + 4x + 6 \\)?", kunci: "\\( \\text{Terbuka ke bawah karena } a < 0 \\)", opsi: ["\\( \\text{Terbuka ke atas karena } a > 0 \\)", "\\( \\text{Terbuka ke bawah karena } a < 0 \\)", "\\( \\text{Terbuka ke samping kanan karena } b > 0 \\)", "\\( \\text{Terbuka ke samping kiri karena } c > 0 \\)"], rumusRaw: "-2*x^2 + 4*x + 6" },
+            { tanya: "Berapakah koordinat titik puncak dari fungsi kuadrat \\( f(x) = x^2 - 2x - 3 \\)?", kunci: "\\( (1, -4) \\)", opsi: ["\\( (1, -4) \\)", "\\( (-1, -4) \\)", "\\( (1, 4) \\)", "\\( (2, -3) \\)"], rumusRaw: "1*x^2 - 2*x - 3" },
+            { tanya: "Di koordinat manakah grafik fungsi kuadrat \\( f(x) = 3x^2 - 5x + 4 \\) memotong sumbu \\( Y \\)?", kunci: "\\( (0, 4) \\)", opsi: ["\\( (0, 4) \\)", "\\( (4, 0) \\)", "\\( (0, -5) \\)", "\\( (3, 0) \\)"], rumusRaw: "3*x^2 - 5*x + 4" },
+            { tanya: "Di titik manakah grafik fungsi kuadrat \\( f(x) = x^2 - 4x \\) memotong sumbu \\( X \\)?", kunci: "\\( (0, 0) \\text{ dan } (4, 0) \\)", opsi: ["\\( (0, 0) \\text{ dan } (4, 0) \\)", "\\( (0, 0) \\text{ dan } (-4, 0) \\)", "\\( (2, 0) \\text{ dan } (4, 0) \\)", "\\( (0, 4) \\text{ dan } (4, 0) \\)"], rumusRaw: "1*x^2 - 4*x" },
+            { tanya: "Jika dihitung nilai diskriminannya (\\( D = b^2 - 4ac \\)), bagaimana interaksi grafik \\( f(x) = x^2 - 6x + 9 \\) terhadap sumbu \\( X \\)?", kunci: "\\( \\text{Menyinggung sumbu } X \\text{ di satu titik} \\)", opsi: ["\\( \\text{Memotong sumbu } X \\text{ di dua titik berbeda} \\)", "\\( \\text{Menyinggung sumbu } X \\text{ di satu titik} \\)", "\\( \\text{Tidak memotong maupun menyinggung sumbu } X \\)", "\\( \\text{Berada sejajar di atas sumbu } Y \\)"], rumusRaw: "1*x^2 - 6*x + 9" }
+        ];
+
+        const BANK_POSTTEST = [
+            { tanya: "Bagaimanakah arah keterbukaan grafik fungsi kuadrat \\( f(x) = -3x^2 - 6x + 4 \\)?", kunci: "\\( \\text{Terbuka ke bawah karena } a < 0 \\)", opsi: ["\\( \\text{Terbuka ke atas karena } a > 0 \\)", "\\( \\text{Terbuka ke bawah karena } a < 0 \\)", "\\( \\text{Terbuka ke samping kanan karena } b < 0 \\)", "\\( \\text{Terbuka ke samping kiri karena } c > 0 \\)"], rumusRaw: "-3*x^2 - 6*x + 4" },
+            { tanya: "Berapakah koordinat titik puncak dari fungsi kuadrat \\( f(x) = x^2 - 4x + 3 \\)?", kunci: "\\( (2, -1) \\)", opsi: ["\\( (2, -1) \\)", "\\( (-2, -1) \\)", "\\( (2, 1) \\)", "\\( (1, 3) \\)"], rumusRaw: "1*x^2 - 4*x + 3" },
+            { tanya: "Di koordinat manakah grafik fungsi kuadrat \\( f(x) = 2x^2 + 3x - 7 \\) memotong sumbu \\( Y \\)?", kunci: "\\( (0, -7) \\)", opsi: ["\\( (0, -7) \\)", "\\( (-7, 0) \\)", "\\( (0, 3) \\)", "\\( (2, 0) \\)"], rumusRaw: "2*x^2 + 3*x - 7" },
+            { tanya: "Di titik manakah grafik fungsi kuadrat \\( f(x) = x^2 - 9 \\) memotong sumbu \\( X \\)?", kunci: "\\( (3, 0) \\text{ dan } (-3, 0) \\)", opsi: ["\\( (3, 0) \\text{ dan } (-3, 0) \\)", "\\( (0, 3) \\text{ dan } (0, -3) \\)", "\\( (9, 0) \\text{ dan } (-9, 0) \\)", "\\( (1, 0) \\text{ dan } (-9, 0) \\)"], rumusRaw: "1*x^2 - 9" },
+            { tanya: "Jika dihitung nilai diskriminannya (\\( D = b^2 - 4ac \\)), bagaimana interaksi grafik \\( f(x) = x^2 - 2x + 1 \\) terhadap sumbu \\( X \\)?", kunci: "\\( \\text{Menyinggung sumbu } X \\text{ di satu titik} \\)", opsi: ["\\( \\text{Memotong sumbu } X \\text{ di dua titik berbeda} \\)", "\\( \\text{Menyinggung sumbu } X \\text{ di satu titik} \\)", "\\( \\text{Tidak memotong maupun menyinggung sumbu } X \\)", "\\( \\text{Berada sejajar di atas sumbu } Y \\)"], rumusRaw: "1*x^2 - 2*x + 1" }
+        ];
+
+        const BANK_LATIHAN = [
+            { tanya: "Apakah grafik dari fungsi kuadrat \\( f(x) = 3x^2 - 2x + 1 \\) terbuka ke atas atau ke bawah?", kunci: "\\( \\text{Terbuka ke atas} \\)", opsi: ["\\( \\text{Terbuka ke atas} \\)", "\\( \\text{Terbuka ke bawah} \\)", "\\( \\text{Terbuka ke samping kanan} \\)", "\\( \\text{Terbuka ke samping kiri} \\)"], rumusRaw: "3*x^2 - 2*x + 1", alasan: "<b>Penjelasan:</b> Nilai koefisien \\( a \\) pada fungsi ini adalah \\( 3 \\) (\\( a > 0 \\) / positif). Sesuai konsep, jika nilai \\( a \\) positif, maka parabola akan terbuka ke atas." },
+            { tanya: "Tentukan titik potong dengan sumbu \\( Y \\) dari fungsi kuadrat \\( f(x) = x^2 + 5x - 6 \\).", kunci: "\\( (0, -6) \\)", opsi: ["\\( (0, -6) \\)", "\\( (-6, 0) \\)", "\\( (0, 5) \\)", "\\( (1, 0) \\)"], rumusRaw: "1*x^2 + 5*x - 6", alasan: "<b>Penjelasan:</b> Grafik memotong sumbu \\( Y \\) ketika \\( x = 0 \\). Jadi koordinat potongnya selalu berada di \\( (0, c) \\). Karena nilai konstanta \\( c = -6 \\), maka titik potongnya berada di \\( (0, -6) \\)." },
+            { tanya: "Berapakah nilai diskriminan (\\( D \\)) dari fungsi kuadrat \\( f(x) = x^2 - 4x + 3 \\)?", kunci: "\\( 4 \\)", opsi: ["\\( 4 \\)", "\\( 0 \\)", "\\( -4 \\)", "\\( 16 \\)"], rumusRaw: "1*x^2 - 4*x + 3", alasan: "<b>Penjelasan:</b> Rumus Diskriminan adalah \\( D = b^2 - 4ac \\). Dari fungsi didapat \\( a=1, b=-4, c=3 \\). Maka \\( D = (-4)^2 - 4(1)(3) = 16 - 12 = 4 \\)." },
+            { tanya: "Karena diskriminan fungsi \\( f(x) = x^2 - 4x + 3 \\) bernilai positif (\\( D = 4 \\)), bagaimana hubungannya dengan sumbu \\( X \\)?", kunci: "\\( \\text{Memotong sumbu } X \\text{ di dua titik berbeda} \\)", opsi: ["\\( \\text{Memotong sumbu } X \\text{ di dua titik berbeda} \\)", "\\( \\text{Menyinggung sumbu } X \\text{ di satu titik} \\)", "\\( \\text{Tidak memotong sumbu } X \\)", "\\( \\text{Menyinggung sumbu } Y \\text{ di dua titik} \\)"], rumusRaw: "1*x^2 - 4*x + 3", alasan: "<b>Penjelasan:</b> Sesuai aturan hubungan diskriminan, apabila nilai \\( D > 0 \\) (positif), secara geometris grafik parabolanya akan memotong garis horizontal sumbu \\( X \\) tepat di dua titik yang berbeda." },
+            { tanya: "Di manakah koordinat titik puncak dari fungsi kuadrat \\( f(x) = x^2 - 2x + 5 \\)?", kunci: "\\( (1, 4) \\)", opsi: ["\\( (1, 4) \\)", "\\( (-1, 4) \\)", "\\( (1, 5) \\)", "\\( (2, 5) \\)"], rumusRaw: "1*x^2 - 2*x + 5", alasan: "<b>Penjelasan:</b> Sumbu simetri \\( X_p = -\\frac{b}{2a} = -\\frac{-2}{2 \\cdot 1} = 1 \\). Masukkan nilai \\( x=1 \\) ke fungsi: \\( f(1) = 1^2 - 2(1) + 5 = 4 \\). Jadi titik puncaknya adalah \\( (1, 4) \\)." },
+            { tanya: "Carilah titik potong sumbu \\( X \\) dari fungsi kuadrat \\( f(x) = x^2 - 5x + 6 \\).", kunci: "\\( (2, 0) \\text{ dan } (3, 0) \\)", opsi: ["\\( (2, 0) \\text{ dan } (3, 0) \\)", "\\( (-2, 0) \\text{ dan } (-3, 0) \\)", "\\( (1, 0) \\text{ dan } (6, 0) \\)", "\\( (0, 2) \\text{ dan } (0, 3) \\)"], rumusRaw: "1*x^2 - 5*x + 6", alasan: "<b>Penjelasan:</b> Titik potong sumbu \\( X \\) dicari dengan \\( f(x)=0 \\), yaitu \\( x^2 - 5x + 6 = 0 \\). Jika difaktorkan menjadi \\( (x-2)(x-3)=0 \\), sehingga diperoleh \\( x=2 \\) dan \\( x=3 \\). Koordinatnya adalah \\( (2, 0) \\) dan \\( (3, 0) \\)." },
+            { tanya: "Jika fungsi kuadrat mempunyai rumus \\( f(x) = -x^2 + 2x - 5 \\), ke manakah arah grafik tersebut terbuka?", kunci: "\\( \\text{Terbuka ke bawah} \\)", opsi: ["\\( \\text{Terbuka ke atas} \\)", "\\( \\text{Terbuka ke bawah} \\)", "\\( \\text{Terbuka ke samping kanan} \\)", "\\( \\text{Terbuka ke samping kiri} \\)"], rumusRaw: "-1*x^2 + 2*x - 5", alasan: "<b>Penjelasan:</b> Nilai koefisien dari \\( x^2 \\) adalah \\( a = -1 \\) (\\( a < 0 \\) / negatif). Apabila nilai \\( a \\) lebih kecil dari nol, lengkungan kurva parabolanya dipastikan terbuka menghadap ke bawah." },
+            { tanya: "Berapakah nilai koordinat potong sumbu \\( Y \\) untuk grafik \\( f(x) = 5x^2 - 3x - 12 \\)?", kunci: "\\( (0, -12) \\)", opsi: ["\\( (0, -12) \\)", "\\( (-12, 0) \\)", "\\( (0, 5) \\)", "\\( (0, -3) \\)"], rumusRaw: "5*x^2 - 3*x - 12", alasan: "<b>Penjelasan:</b> Titik potong grafik dengan sumbu \\( Y \\) selalu bernilai konstan pada nilai konstanta \\( c \\) fungsinya saat \\( x=0 \\). Karena nilai \\( c \\) di sini adalah \\( -12 \\), maka posisinya berada di titik \\( (0, -12) \\)." },
+            { tanya: "Hitunglah nilai diskriminan dari fungsi kuadrat berikut: \\( f(x) = x^2 - 2x + 5 \\).", kunci: "\\( -16 \\)", opsi: ["\\( -16 \\)", "\\( 16 \\)", "\\( 24 \\)", "\\( 0 \\)"], rumusRaw: "1*x^2 - 2*x + 5", alasan: "<b>Penjelasan:</b> Dengan komponen nilai \\( a=1, b=-2, c=5 \\), kita hitung memakai rumus diskriminan: \\( D = b^2 - 4ac = (-2)^2 - 4(1)(5) = 4 - 20 = -16 \\)." },
+            { tanya: "Berdasarkan hasil nilai \\( D = -16 \\) (negatif) dari nomor sebelumnya, bagaimanakah posisi grafik \\( f(x) = x^2 - 2x + 5 \\) terhadap sumbu \\( X \\)?", kunci: "\\( \\text{Tidak memotong maupun menyinggung sumbu } X \\)", opsi: ["\\( \\text{Memotong sumbu } X \\text{ di dua titik berbeda} \\)", "\\( \\text{Menyinggung sumbu } X \\text{ di satu titik} \\)", "\\( \\text{Tidak memotong maupun menyinggung sumbu } X \\)", "\\( \\text{Memotong sumbu } Y \\text{ di titik ekstrem} \\)"], rumusRaw: "1*x^2 - 2*x + 5", alasan: "<b>Penjelasan:</b> Sesuai teori diskriminan, jika \\( D < 0 \\) (negatif), persamaan kuadrat tersebut tidak memiliki akar real. Artinya, grafiknya secara visual terputus/melayang tanpa menyentuh sumbu \\( X \\) sedikit pun." }
+        ];
+
+        // --- FUNGSI ACAK ARRAY (SHUFFLE) ---
+        function acakArray(arr) {
+            let arrayHasil = [...arr];
+            for (let i = arrayHasil.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arrayHasil[i], arrayHasil[j]] = [arrayHasil[j], arrayHasil[i]];
+            }
+            return arrayHasil;
+        }
+
+        // FUNGSI UNTUK MENGACAK URUTAN SOAL DAN PILIHAN JAWABAN (OPSI)
+        function siapkanSoalAcak(bankSoal, acakOpsi = true) {
+            let daftarSoal = acakArray(bankSoal);
+            return daftarSoal.map(soal => {
+                let copySoal = JSON.parse(JSON.stringify(soal));
+                if (acakOpsi) {
+                    copySoal.opsi = acakArray(copySoal.opsi);
+                }
+                return copySoal;
+            });
+        }
+
+        // FUNGSI SALIN RUMUS (TANPA POP-UP DIALOG)
+        function copyRumus(id, btnElement) {
+            let text = document.getElementById(id).innerText;
+            navigator.clipboard.writeText(text).then(() => {
+                if (btnElement) {
+                    let textAwal = btnElement.innerText;
+                    btnElement.innerText = "Tersalin! ✓";
+                    btnElement.classList.add("copied");
+                    setTimeout(() => {
+                        btnElement.innerText = textAwal;
+                        btnElement.classList.remove("copied");
+                    }, 1500);
+                }
+            });
+        }
+
+        // --- SISTEM LOGIN NAMA ---
+        function simpanNamaSiswa() {
+            let inputNama = document.getElementById("input-nama-siswa").value.trim();
+            if (inputNama === "") {
+                tampilkanModal("Peringatan", "Harap masukkan namamu terlebih dahulu sebelum memulai!", "⚠️");
+                return;
+            }
+            namaSiswa = inputNama;
+            document.getElementById("nama-terpampang").innerText = namaSiswa;
+            document.getElementById("zona-input-nama").style.display = "none";
+            document.getElementById("zona-selamat-datang").style.display = "block";
+            document.getElementById("menu-pre").removeAttribute("disabled");
+            updateJurnalUtama();
+        }
+
+        // --- NAVIGASI DASHBOARD ---
+        function bukaHalaman(idHalaman, tombol) {
+            if (tombol.hasAttribute('disabled')) return;
+            
+            if (posttestSedangBerlangsung && idHalaman !== 'posttest') {
+                tampilkanModal("Akses Dikunci", "🔒 Menu ini dikunci selama Posttest sedang berjalan agar Anda fokus pada pengerjaan soal!", "🔒");
+                return;
+            }
+
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.btn-menu').forEach(t => t.classList.remove('active'));
+
+            document.getElementById(idHalaman).classList.add('active');
+            tombol.classList.add('active');
+
+            if (idHalaman === 'pretest' && nilaiPretest === null) {
+                document.body.classList.add('hide-geogebra');
+            } else {
+                document.body.classList.remove('hide-geogebra');
+            }
+            renderUlangMathJax();
+        }
+
+        // --- ENGINE SISTEM KUIS ---
+        function mulaiKuis(tipe) {
+            mekanikKuis.tipe = tipe;
+            mekanikKuis.soalKe = 1;
+
+            if (tipe === 'pre') {
+                document.getElementById("pre-start-zone").style.display = "none";
+                document.getElementById("pre-game-zone").style.display = "block";
+                listSoalPre = siapkanSoalAcak(BANK_PRETEST, true);
+                mekanikKuis.totalSoal = 5;
+                mulaiTimer(15, 'pre');
+            } else if (tipe === 'lat') {
+                document.getElementById("lat-start-zone").style.display = "none";
+                document.getElementById("lat-game-zone").style.display = "block";
+                listSoalLat = siapkanSoalAcak(BANK_LATIHAN, false);
+                mekanikKuis.totalSoal = 10;
+            } else if (tipe === 'post') {
+                document.getElementById("post-start-zone").style.display = "none";
+                document.getElementById("post-game-zone").style.display = "block";
+                listSoalPost = siapkanSoalAcak(BANK_POSTTEST, true);
+                mekanikKuis.totalSoal = 5;
+                posttestSedangBerlangsung = true; 
+                document.querySelectorAll('.btn-menu:not(#menu-post)').forEach(btn => btn.style.opacity = '0.3');
+                mulaiTimer(10, 'post');
+            }
+
+            mekanikKuis.jawabanSiswa = new Array(mekanikKuis.totalSoal).fill(null);
+            mekanikKuis.statusSoal = new Array(mekanikKuis.totalSoal).fill('belum-diisi');
+
+            buatNavigasiNomor();
+            tampilkanSoalAktif();
+        }
+
+        function buatNavigasiNomor() {
+            let container = document.getElementById(`${mekanikKuis.tipe}-nav-nomor`);
+            let html = "";
+            for (let i = 1; i <= mekanikKuis.totalSoal; i++) {
+                let kelasWarna = mekanikKuis.statusSoal[i-1];
+                if (i === mekanikKuis.soalKe) kelasWarna = "aktif-soal";
+                html += `<button class="btn-nomor ${kelasWarna}" id="${mekanikKuis.tipe}-btn-no-${i}" onclick="navigasiKeSoal('${mekanikKuis.tipe}', ${i})">${i}</button>`;
+            }
+            container.innerHTML = html;
+        }
+
+        function tampilkanSoalAktif() {
+            let idx = mekanikKuis.soalKe - 1;
+            let soal = (mekanikKuis.tipe === 'pre') ? listSoalPre[idx] : (mekanikKuis.tipe === 'lat' ? listSoalLat[idx] : listSoalPost[idx]);
+
+            document.getElementById(`${mekanikKuis.tipe}-pertanyaan`).innerHTML = soal.tanya;
+
+            if (mekanikKuis.tipe !== 'pre') {
+                document.getElementById(`${mekanikKuis.tipe}-rumus-raw`).innerText = soal.rumusRaw;
+            }
+
+            if (mekanikKuis.tipe === 'lat') {
+                let fBox = document.getElementById("lat-feedback-box");
+                if (mekanikKuis.jawabanSiswa[idx] !== null) {
+                    let valTerpilih = mekanikKuis.jawabanSiswa[idx];
+                    fBox.style.display = "block";
+                    if (valTerpilih === soal.kunci) {
+                        fBox.style.backgroundColor = "#d1e7dd"; fBox.style.color = "#0f5132";
+                        fBox.innerHTML = `🎯 <b>JAWABANMU BENAR!</b><br>${soal.alasan}`;
+                    } else {
+                        fBox.style.backgroundColor = "#f8d7da"; fBox.style.color = "#842029";
+                        fBox.innerHTML = `❌ <b>JAWABANMU KURANG TEPAT.</b><br>Jawaban benar: <b>${soal.kunci}</b><br><br>${soal.alasan}`;
+                    }
+                } else {
+                    fBox.style.display = "none";
+                }
+            }
+
+            let opsiHtml = "";
+            let labelHuruf = ["A", "B", "C", "D"];
+
+            soal.opsi.forEach((opt, oIdx) => {
+                let kelasTerpilih = (mekanikKuis.jawabanSiswa[idx] === opt) ? "selected" : "";
+                let statusKunci = "";
+                if (mekanikKuis.tipe === 'lat' && mekanikKuis.jawabanSiswa[idx] !== null) {
+                    statusKunci = "disabled";
+                }
+                
+                opsiHtml += `<button class="btn-option ${kelasTerpilih}" ${statusKunci} onclick="pilihJawaban('${opt.replace(/\\/g, "\\\\").replace(/'/g, "\\'")}')"><b>${labelHuruf[oIdx]}.</b> ${opt}</button>`;
+            });
+            document.getElementById(`${mekanikKuis.tipe}-opsi-container`).innerHTML = opsiHtml;
+
+            document.getElementById(`${mekanikKuis.tipe}-btn-prev`).disabled = (mekanikKuis.soalKe === 1);
+            
+            let btnNext = document.getElementById(`${mekanikKuis.tipe}-btn-next`);
+            if (mekanikKuis.tipe === 'lat' && mekanikKuis.soalKe === mekanikKuis.totalSoal) {
+                btnNext.disabled = false;
+            } else {
+                btnNext.disabled = (mekanikKuis.soalKe === mekanikKuis.totalSoal);
+            }
+
+            if (mekanikKuis.tipe !== 'lat') {
+                document.getElementById(`${mekanikKuis.tipe}-btn-selesai`).style.display = (mekanikKuis.soalKe === mekanikKuis.totalSoal) ? 'block' : 'none';
+            }
+
+            for (let i = 1; i <= mekanikKuis.totalSoal; i++) {
+                let btn = document.getElementById(`${mekanikKuis.tipe}-btn-no-${i}`);
+                if (btn) {
+                    btn.className = `btn-nomor ${mekanikKuis.statusSoal[i-1]}`;
+                    if (i === mekanikKuis.soalKe) btn.classList.add("aktif-soal");
+                }
+            }
+            renderUlangMathJax();
+        }
+
+        function pilihJawaban(val) {
+            let idx = mekanikKuis.soalKe - 1;
+            mekanikKuis.jawabanSiswa[idx] = val;
+            mekanikKuis.statusSoal[idx] = 'sudah-diisi';
+            tampilkanSoalAktif();
+        }
+
+        function navigasiKeSoal(tipe, nomorTujuan) {
+            if (tipe === 'lat' && nomorTujuan > mekanikKuis.totalSoal) {
+                selesaiKuis('lat');
+                return;
+            }
+
+            if (nomorTujuan < 1 || nomorTujuan > mekanikKuis.totalSoal) return;
+            mekanikKuis.soalKe = nomorTujuan;
+            tampilkanSoalAktif();
+        }
+
+        function konfirmasiSelesaiKuis(tipe) {
+            let adaKosong = mekanikKuis.statusSoal.includes('belum-diisi');
+            let pesan = adaKosong 
+                ? "Perhatian: Masih ada soal yang belum Anda jawab. Apakah Anda yakin ingin mengakhiri dan mengumpulkan sekarang?" 
+                : "Apakah Anda yakin telah meneliti semua jawaban dan ingin menyelesaikan?";
+
+            tampilkanKonfirmasiModal("Konfirmasi Pengumpulan", pesan, () => {
+                selesaiKuis(tipe);
+            });
+        }
+
+        function selesaiKuis(tipe) {
+            stopTimer();
+
+            let nilaiAkhir = 0;
+            let listSoal = (tipe === 'pre') ? listSoalPre : (tipe === 'lat' ? listSoalLat : listSoalPost);
+
+            if (tipe !== 'lat') {
+                for (let i = 0; i < mekanikKuis.totalSoal; i++) {
+                    if (mekanikKuis.jawabanSiswa[i] === listSoal[i].kunci) {
+                        nilaiAkhir += 20;
+                    }
+                }
+            }
+
+            if (tipe === 'pre') {
+                nilaiPretest = nilaiAkhir;
+                document.getElementById("pre-game-zone").style.display = "none";
+                document.getElementById("pre-result-zone").style.display = "block";
+                document.getElementById("menu-pre").innerText = `📝 Pretest (${nilaiPretest})`;
+                document.body.classList.remove('hide-geogebra');
+                
+                document.getElementById("menu-petunjuk").removeAttribute("disabled");
+                document.getElementById("menu-materi").removeAttribute("disabled");
+                document.getElementById("menu-latihan").removeAttribute("disabled");
+                updateJurnalUtama();
+            } else if (tipe === 'lat') {
+                document.getElementById("lat-game-zone").style.display = "none";
+                document.getElementById("lat-result-zone").style.display = "block";
+                document.getElementById("menu-post").removeAttribute("disabled");
+            } else if (tipe === 'post') {
+                nilaiPosttest = nilaiAkhir;
+                posttestSedangBerlangsung = false; 
+                document.querySelectorAll('.btn-menu').forEach(btn => btn.style.opacity = '1');
+
+                document.getElementById("post-game-zone").style.display = "none";
+                document.getElementById("post-result-zone").style.display = "block";
+                document.getElementById("menu-post").innerText = `🏁 Posttest (${nilaiPosttest})`;
+                updateJurnalUtama();
+                kirimDataKeSpreadsheet();
+            }
+        }
+
+        // --- SINKRONISASI JURNAL EVALUASI SISWA ---
+        function updateJurnalUtama() {
+            if(namaSiswa !== "") {
+                document.getElementById("rekap-skor-utama").style.display = "block";
+                document.getElementById("rekap-nama-siswa").innerText = namaSiswa;
+            }
+            if(nilaiPretest !== null) document.getElementById("rekap-pre").innerText = nilaiPretest;
+            if(nilaiPosttest !== null) {
+                document.getElementById("rekap-post").innerText = nilaiPosttest;
+                
+                let selisih = nilaiPosttest - nilaiPretest;
+                let kesimpulan = "";
+                if(selisih > 0) {
+                    kesimpulan = `📈 Keren ${namaSiswa}! Nilaimu meningkat sebesar ${selisih} poin setelah bereksplorasi menggunakan bantuan GeoGebra!`;
+                } else if(selisih === 0 && nilaiPosttest === 100) {
+                    kesimpulan = `🥇 Luar biasa ${namaSiswa}! Kamu berhasil mempertahankan nilai sempurna (100) pada evaluasi ini!`;
+                } else {
+                    kesimpulan = `🔄 Nilaimu belum ada peningkatan, ${namaSiswa}. Mari pelajari kembali materinya melalui visualisasi grafik ya!`;
+                }
+                document.getElementById("rekap-kesimpulan").innerText = kesimpulan;
+            }
+            renderUlangMathJax();
+        }
+
+        // --- SISTEM LAPORAN SPREADSHEET GURU ---
+        function kirimDataKeSpreadsheet() {
+            let statusEl = document.getElementById("status-kirim");
+            statusEl.innerText = "⏳ Sedang mengirim laporan nilai ke Google Sheets...";
+            statusEl.style.color = "#3b82f6";
+
+            let formKirim = new FormData();
+            formKirim.append("nama", namaSiswa);
+            formKirim.append("pretest", nilaiPretest);
+            formKirim.append("posttest", nilaiPosttest);
+
+            fetch(SPREADSHEET_WEBAPP_URL, {
+                method: "POST",
+                body: formKirim
+            })
+            .then(res => {
+                statusEl.innerText = "✅ Skor Berhasil Dilaporkan ke Spreadsheet Guru!";
+                statusEl.style.color = "#16a34a";
+            })
+            .catch(err => {
+                console.error(err);
+                statusEl.innerText = "❌ Koneksi internet bermasalah. Skor gagal terkirim otomatis.";
+                statusEl.style.color = "#ef4444";
+            });
+        }
+    </script>
+</body>
+</html>
